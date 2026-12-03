@@ -20,7 +20,7 @@ persist = { workspace = true }
 # the SQLite amalgamation is compiled into the crate, so a node needs no SQLite
 # installed beside it. SQLCipher is not used: the layer above is the one way
 # (ADR-0063 clause 2).
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 [dev-dependencies]
 # The checks every engine passes, run from persist's `fixture` module, sealing
