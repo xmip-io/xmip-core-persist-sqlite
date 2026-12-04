@@ -3,7 +3,7 @@ name = "xmip-core-persist-sqlite"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-persist-sqlite"
+repository = "https://github.com/xmip-io/xmip-core-persist-sqlite"
 description = "The management store: an embedded SQLite file, bundled, holding persist's sealed records in one table. A xmip-core-persist technology."
 publish.workspace = true
 

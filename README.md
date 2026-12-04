@@ -2,7 +2,7 @@
 
 The management store's engine: an embedded SQLite file (ADR-0015, amendment
 2026-09-25). A technology of
-[xmip-core-persist](https://github.com/IlleNilsson/xmip-core-persist).
+[xmip-core-persist](https://github.com/xmip-io/xmip-core-persist).
 
 `Sqlite::open(file)` is a `persist::Engine`, and
 `persist::EncryptedStore::open(Sqlite::open(file)?, &keys, &kek)` is the
@@ -35,4 +35,4 @@ refused with its scope, the store refused under another key of the same name;
 a file that is not a database is refused; the file keeps a write-ahead log;
 and a deferred write is committed unsynced and is back, with the synced write
 after it, once the file is reopened. The workflow is manual-only and
-calls the versioned shared workflow at `IlleNilsson/.github@v1`.
+calls the versioned shared workflow at `xmip-io/.github@v1`.
