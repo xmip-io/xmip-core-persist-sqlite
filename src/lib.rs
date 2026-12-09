@@ -24,8 +24,10 @@
 
 use persist::{BorrowedChange, Engine, Entry, PersistError, Reads};
 use rusqlite::{Connection, OptionalExtension, params};
+use std::fmt;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
+use xcore::lock::Whole;
 
 /// What a failure's scope names this engine.
 const ENGINE: &str = "sqlite";
@@ -35,6 +37,15 @@ pub struct Sqlite {
     /// One connection, one writer at a time: a `Connection` may move
     /// between threads but not be shared by them.
     connection: Mutex<Session>,
+}
+
+impl fmt::Debug for Sqlite {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Sqlite")
+            .field("engine", &ENGINE)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The connection, and whether its commits are synced now.
@@ -114,10 +125,11 @@ impl Sqlite {
         })
     }
 
+    /// The one connection, refused where a panic left it torn mid-way.
     fn session(&self) -> Result<MutexGuard<'_, Session>, PersistError> {
         self.connection
-            .lock()
-            .map_err(|_| PersistError::engine(ENGINE, "the connection lock is poisoned"))
+            .whole()
+            .map_err(|torn| PersistError::engine(ENGINE, torn))
     }
 
     /// `batch` as one transaction, synced on its commit where `synced`.
@@ -135,7 +147,9 @@ impl Sqlite {
             }
             .map_err(failed)?;
         }
-        transaction.commit().map_err(failed)
+        let committed = transaction.commit().map_err(failed);
+        drop(session);
+        committed
     }
 }
 
@@ -308,11 +322,12 @@ mod tests {
 
     /// What the connection's commits are now: 1, `NORMAL`, or 2, `FULL`.
     fn synchronous(database: &Sqlite) -> i64 {
-        let session = database.session().expect("the session");
-        let level = session
+        database
+            .session()
+            .expect("the session")
             .connection
-            .query_row("PRAGMA synchronous", [], |row| row.get(0));
-        level.expect("its level")
+            .query_row("PRAGMA synchronous", [], |row| row.get(0))
+            .expect("its level")
     }
 
     #[test]
