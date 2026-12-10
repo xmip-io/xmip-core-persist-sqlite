@@ -21,6 +21,9 @@ persist = { workspace = true }
 # installed beside it. SQLCipher is not used: the layer above is the one way
 # (ADR-0063 clause 2).
 rusqlite = { version = "0.43", features = ["bundled"] }
+# The one way a lock is taken (`xcore::lock`): the connection's, refused
+# whole where a panic tore it.
+xcore = { workspace = true }
 
 [dev-dependencies]
 # The checks every engine passes, run from persist's `fixture` module, sealing
